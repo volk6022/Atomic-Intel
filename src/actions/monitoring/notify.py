@@ -19,6 +19,8 @@ what makes the threshold tunable without rewriting prompts by hand.
 from __future__ import annotations
 
 import html
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any, Optional
 
 from src.core.logging import get_logger
@@ -120,6 +122,40 @@ def _budget(item: dict) -> str:
     return wanted
 
 
+# Moscow has had no DST since 2014, so a fixed offset is exact.
+_MSK = timezone(timedelta(hours=3), "МСК")
+
+
+def _published(item: dict) -> str:
+    """Exact publication time in Moscow time, or ``""`` when the source gave none.
+
+    Each board speaks its own format: fl.ru RSS sends RFC 822 in GMT
+    (``Sat, 21 Nov 2026 11:30:12 GMT``), kwork sends a naive
+    ``2026-11-21 14:30:12`` that is already Moscow time (checked against the
+    moment the sweep first saw each posting). A value nothing here understands is
+    shown as-is rather than dropped: a raw timestamp beats a missing one.
+    """
+    raw = str(item.get("date") or (item.get("extra") or {}).get("date_create") or "").strip()
+    if not raw:
+        return ""
+    moment: Optional[datetime] = None
+    if raw.isdigit():
+        moment = datetime.fromtimestamp(int(raw), tz=timezone.utc)
+    else:
+        try:
+            moment = parsedate_to_datetime(raw)
+        except (TypeError, ValueError, IndexError):
+            try:
+                moment = datetime.fromisoformat(raw)
+            except ValueError:
+                moment = None
+    if moment is None:
+        return f"опубликован {html.escape(raw)}"
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=_MSK)
+    return "опубликован " + moment.astimezone(_MSK).strftime("%d.%m %H:%M:%S") + " МСК"
+
+
 def _price_anchor(item: dict) -> str:
     """How many competitors attached work samples, when fl.ru told us.
 
@@ -144,8 +180,14 @@ def format_notification(item: dict, score: dict[str, Any], draft: str = "") -> s
     # Title and headline are one block on purpose: joined by a single newline
     # they stay together in the popup, where a blank line would cost the only
     # other row it shows.
+    # The publication time goes under the headline: the popup keeps title and
+    # money, the open chat shows how fresh the posting is before anything else.
+    top = f"<b>{html.escape(item.get('title', ''))}</b>\n{_headline(item)}"
+    published = _published(item)
+    if published:
+        top += f"\n{published}"
     blocks = [
-        f"<b>{html.escape(item.get('title', ''))}</b>\n{_headline(item)}",
+        top,
         html.escape(item.get("url", "")),
         html.escape(brief),
         _summary_line(item, score),

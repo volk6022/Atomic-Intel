@@ -131,7 +131,7 @@ def test_notification_carries_the_brief_verbatim_and_the_draft_apart():
     assert item["url"] in text
     assert "Собрать товары и выгрузить в таблицу" in text
     assert "score 78" in text and "4 отклика" in text and "15 000 ₽" in text
-    assert "Конкуренты просят: 1200–25000 ₽" in text
+    assert "конкуренты 1 200–25 000 ₽" in text
     # the draft sits in its own block so one tap copies it clean
     assert "<pre>Здравствуйте, сделаю за 3 дня</pre>" in text
 
@@ -142,3 +142,21 @@ def test_notification_stays_within_the_telegram_limit():
     score = {"score": 50, "match_type": "skill", "matched_offer": "", "contour": "b",
              "reason": "", "gap": []}
     assert len(notify.format_notification(item, score, draft="д" * 500)) <= notify.TG_LIMIT
+
+
+def test_notification_shows_the_exact_publication_time_in_moscow_time():
+    score = {"score": 60, "match_type": "skill", "matched_offer": "", "contour": "a",
+             "reason": "", "gap": []}
+    base = {"id": "1", "title": "t", "url": "u", "description": "d", "amount": None}
+
+    fl = {**base, "source": "fl", "date": "Sat, 21 Nov 2026 11:30:12 GMT"}
+    assert "опубликован 21.11 14:30:12 МСК" in notify.format_notification(fl, score)
+
+    # kwork's date_create is already Moscow time
+    kwork = {**base, "source": "kwork", "date": "2026-11-21 14:30:12"}
+    assert "опубликован 21.11 14:30:12 МСК" in notify.format_notification(kwork, score)
+
+    odd = {**base, "source": "fl", "date": "вчера"}
+    assert "опубликован вчера" in notify.format_notification(odd, score)
+
+    assert "опубликован" not in notify.format_notification({**base, "source": "fl"}, score)
