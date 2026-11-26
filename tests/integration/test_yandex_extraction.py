@@ -54,8 +54,8 @@ class TestYandexOrganizationModel:
         assert org.coordinates.lon == pytest.approx(30.3056)
 
         assert len(org.phones) == 2
-        assert org.phones[0].number == "+7 (812) 218-28-10"
-        assert org.phones[0].value == "+78122182810"
+        assert org.phones[0].number == "+7 (812) 000-00-01"
+        assert org.phones[0].value == "+78120000001"
         assert org.phones[1].info == "Администратор"
 
         assert org.rating == 5.0

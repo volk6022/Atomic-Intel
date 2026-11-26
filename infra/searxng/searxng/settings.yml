@@ -1,4 +1,4 @@
-# SearXNG settings — production-инстанс для Atomic-Scraper-Service.
+# SearXNG settings — инстанс для Atomic Intel.
 # Минимальный override: включаем JSON API, выключаем limiter, направляем
 # исходящий трафик через pool из 20 socks5.
 #

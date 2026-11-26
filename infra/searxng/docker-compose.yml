@@ -1,4 +1,4 @@
-# Production SearXNG для Atomic-Scraper-Service.
+# SearXNG для Atomic Intel.
 #
 # Используется как backend для src/infrastructure/external_api/searxng_client.py.
 # Подтверждено прогонами в serp_experiment/REPORT_searxng.md:

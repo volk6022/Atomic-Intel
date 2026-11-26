@@ -26,7 +26,7 @@ def _mock_orgs():
             title="Дэнтал Конфидэнс",
             address="Бармалеева ул., 12",
             coordinates=YandexCoordinates(lat=59.964324, lon=30.3056),
-            phones=[YandexPhone(number="+7 (812) 218-28-10", value="+78122182810")],
+            phones=[YandexPhone(number="+7 (812) 000-00-01", value="+78120000001")],
         )
     ]
 
@@ -106,8 +106,8 @@ async def test_extract_organization_fields_present():
     assert org["title"] == "Дэнтал Конфидэнс"
     assert org["coordinates"]["lat"] == pytest.approx(59.964324)
     assert org["coordinates"]["lon"] == pytest.approx(30.3056)
-    assert org["phones"][0]["number"] == "+7 (812) 218-28-10"
-    assert org["phones"][0]["value"] == "+78122182810"
+    assert org["phones"][0]["number"] == "+7 (812) 000-00-01"
+    assert org["phones"][0]["value"] == "+78120000001"
 
 
 @pytest.mark.asyncio
