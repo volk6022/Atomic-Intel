@@ -255,3 +255,6 @@ out_*_vpn-on.json
 _apalache-out/
 data/*.sqlite
 data/*.db
+
+# Local agent tooling state
+.claude/

@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-atomic}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change_me}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       - POSTGRES_DB=${POSTGRES_DB:-atomic_intel}
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -50,8 +50,8 @@ services:
       - REDIS_URL=redis://redis:6379
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-atomic}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-atomic_intel}
-      - API_KEY=${API_KEY:-default_internal_key}
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-atomic}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-atomic_intel}
+      - API_KEY=${API_KEY:?set API_KEY in .env}
       - RESEARCH_STORE_DIR=/data/research
       - PYTHONUNBUFFERED=1
     depends_on:
@@ -90,7 +90,7 @@ services:
       - REDIS_URL=redis://redis:6379
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-atomic}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-atomic_intel}
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-atomic}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-atomic_intel}
       - RESEARCH_STORE_DIR=/data/research
       - PYTHONUNBUFFERED=1
     # Worker runs no HTTP server — disable the image's inherited HTTP healthcheck.
@@ -127,7 +127,7 @@ services:
       - REDIS_URL=redis://redis:6379
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-atomic}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-atomic_intel}
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-atomic}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-atomic_intel}
       - PYTHONUNBUFFERED=1
     # Runs no HTTP server - drop the healthcheck inherited from the image.
     healthcheck:
@@ -148,7 +148,7 @@ services:
       - .env
     command: ["uv", "run", "python", "-m", "src.bot.main"]
     environment:
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-atomic}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-atomic_intel}
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-atomic}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-atomic_intel}
       # The bot is a WRITER of runtime settings (/sethousellm -> settings:house_llm_base_url).
       # Without these it falls back to config.py's redis://localhost:6379, which inside
       # this container resolves to nothing, so set_setting() silently degrades to an

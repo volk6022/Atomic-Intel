@@ -26,7 +26,7 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       - SEARXNG_BASE_URL=http://localhost:8080/
-      - SEARXNG_SECRET=${SEARXNG_SECRET:-changeme-set-in-env}
+      - SEARXNG_SECRET=${SEARXNG_SECRET:?set SEARXNG_SECRET}
       - UWSGI_WORKERS=2
       - UWSGI_THREADS=4
     cap_drop:

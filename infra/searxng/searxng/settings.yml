@@ -33,7 +33,7 @@ server:
   limiter: false
   public_instance: false
   # secret_key подставляется из env SEARXNG_SECRET (см. docker-compose.yml)
-  secret_key: "atomic-scraper-do-not-use-in-prod"
+  secret_key: "ultrasecretkey"
   image_proxy: false
   http_protocol_version: "1.1"
   method: "GET"
