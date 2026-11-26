@@ -1,8 +1,7 @@
 # CLAUDE.md — Atomic Intel (prod)
 
-Карта кода для LLM-агентов и контрибьюторов. Это **публичный прод-репозиторий** с
-урезанным функционалом. Полная dev-версия — приватный upstream
-`Atomic-Scraper-Service`; прод генерируется из него механически (strip-скрипт, M1).
+Карта кода для LLM-агентов и контрибьюторов. Это публичный срез проекта с урезанным
+функционалом: сырые скрейпер-эндпоинты, браузер-сессии и MCP-вход в него не входят.
 
 ## Что это
 
@@ -16,18 +15,15 @@ Redis; браузер — Playwright (пул); поиск — SearXNG (`infra/se
 src/
 ├── api/
 │   ├── main.py            # FastAPI-энтрипоинт; условная регистрация роутеров
-│   ├── auth.py            # X-API-Key gate  (M2: резолв ключа → тенант)
-│   ├── middleware/        # rate_limit (token-bucket; M2: ключевать по api-key, не Host)
+│   ├── auth.py            # X-API-Key gate  (ключ → тенант)
+│   ├── middleware/        # rate_limit (token-bucket, ключ — api-key)
 │   ├── routers/
-│   │   ├── research.py    # [PUBLIC] POST /research/run, GET /research/status/{id}, /stream
-│   │   ├── yandex_maps.py # [PUBLIC] управляемая вертикаль Яндекс.Карт
-│   │   ├── enrichment.py  # [PUBLIC] обогащение карточек
-│   │   ├── monitoring.py  # [PUBLIC] мониторинг страниц
-│   │   ├── catalog.py     # [PUBLIC] каталог
-│   │   ├── health.py      # [PUBLIC] /healthz
-│   │   ├── sessions.py    # [DEV-ONLY] сырой DSL браузер-сессий → стрип в проде (M2)
-│   │   └── stateless.py   # [DEV-ONLY] /scraper, /serper raw-URL (SSRF) → стрип (M2)
-│   └── websockets/        # [DEV-ONLY] unauth WS → стрип в проде (M2)
+│   │   ├── research.py    # POST /api/v1/research/run, GET .../status/{id}, .../stream/{id}
+│   │   ├── yandex_maps.py # управляемая вертикаль Яндекс.Карт
+│   │   ├── enrichment.py  # обогащение карточек
+│   │   ├── monitoring.py  # мониторинг объявлений (источники)
+│   │   ├── catalog.py     # каталог
+│   │   └── health.py      # /healthz
 ├── actions/
 │   ├── research/          # агент: agent.py (run_research), tools.py (web_search/scrape_url), http_fetch.py
 │   ├── site_enricher.py   # SiteEnrichAction — ИСПОЛЬЗУЕТСЯ research, НЕ удалять
@@ -64,6 +60,6 @@ docker compose build && docker compose up -d
 
 ## Правила для агентов
 
-1. Работаем в прод-клоне; фичи полного функционала — в приватном upstream, не здесь.
+1. Сырые скрейпер-эндпоинты и браузер-сессии в этот репозиторий не возвращаем.
 2. Секреты только через `.env` (в `.gitignore`); в код/конфиги не хардкодить.
-3. Поток изменений: issue → branch → PR → ревью владельца (см. `contribute.md`).
+3. Поток изменений: issue → branch → PR → ревью владельца (см. `CONTRIBUTE.md`).
